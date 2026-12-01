@@ -1,0 +1,10 @@
+diff --git a/ports/hdf5/portfile.cmake b/ports/hdf5/portfile.cmake
+index 939ae38593..6aeb490928 100644
+--- a/ports/hdf5/portfile.cmake
++++ b/ports/hdf5/portfile.cmake
+@@ -1,4 +1,5 @@
+ # highfive should be updated together with hdf5
++vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
+ 
+ vcpkg_from_github(
+     OUT_SOURCE_PATH SOURCE_PATH

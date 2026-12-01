@@ -105,10 +105,11 @@ try {
     $stagePort = Join-Path $stage "ports/$Port"
     if (-not (Test-Path $stagePort)) { throw "ports/$Port not found at commit $UpstreamCommit" }
 
-    # 2. Apply the local patch (paths in the patch are relative to the port directory: a/portfile.cmake).
+    # 2. Apply the local patch. It is expected in the usual `git diff` layout of a vcpkg checkout
+    #    (a/ports/<Port>/portfile.cmake), so it is applied from the staging root.
     Write-Host "Applying $(Split-Path $PatchFile -Leaf) ..."
-    Invoke-Git -C $stagePort apply --allow-empty --check $PatchFile
-    Invoke-Git -C $stagePort apply --allow-empty $PatchFile
+    Invoke-Git -C $stage apply --allow-empty --check $PatchFile
+    Invoke-Git -C $stage apply --allow-empty $PatchFile
 
     # 3. Work out the port-version.
     $manifest = Join-Path $stagePort 'vcpkg.json'

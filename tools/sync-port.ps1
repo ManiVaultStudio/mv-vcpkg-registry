@@ -138,8 +138,12 @@ try {
     }
 
     # 4. Replace the registry copy.
+    # Keep the patch file in the registry copy, so that it can be re-applied if the port is updated again.
+    Copy-Item $PatchFile (Join-Path $stagePort (Split-Path $PatchFile -Leaf)) -Force
     if (Test-Path $RegistryPort) { Remove-Item $RegistryPort -Recurse -Force }
     New-Item -ItemType Directory -Path (Split-Path $RegistryPort) -Force | Out-Null
+
+
     Copy-Item $stagePort $RegistryPort -Recurse
 
     Write-Host "Updated ports/$Port -> $summary"

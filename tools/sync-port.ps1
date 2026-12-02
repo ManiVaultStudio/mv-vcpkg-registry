@@ -152,7 +152,7 @@ try {
     Write-Host 'Next steps (x-add-version reads the committed port tree):'
     Write-Host "  git add ports/$Port"
     Write-Host "  git commit -m `"$Port : sync to $summary`""
-    Write-Host "  vcpkg x-add-version $Port --x-builtin-ports-root=ports --x-builtin-registry-versions-dir=versions"
+    Write-Host "  vcpkg --x-builtin-ports-root=./ports --x-builtin-registry-versions-dir=./versions x-add-version --all --verbose --overwrite-version"
     Write-Host '  git add versions'
     Write-Host '  git commit --amend --no-edit'
 }

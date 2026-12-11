@@ -17,7 +17,7 @@ jobs:
     steps:
     - name: Get matrix from file
       id: matrix_setup
-      uses: ManiVaultStudio/github-actions/matrix_setup@main
+      uses: ManiVaultStudio/github-actions/matrix_setup@feature/vcpkg_artifactory
 
   cross-platform-test-build:
     name: Cross platform test build
@@ -30,6 +30,9 @@ jobs:
     steps:
       - name: Checkout registry repo
         uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          fetch-depth: 0
 
       - name: Set up binary cache
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5

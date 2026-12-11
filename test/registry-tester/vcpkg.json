@@ -17,6 +17,39 @@
     },
     {
       "name": "freeimage"
+    },
+    {
+      "name": "hnswlib"
+    },
+    {
+      "name":"lz4"
+    },
+    {
+      "name":"annoy"
+    },
+    {
+      "name":"shaderc",
+      "host": true
+    },
+    {
+      "name":"vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name":"vcpkg-cmake-config",
+      "host": true
+    },
+    {
+      "name":"flann"
+    },
+    {
+      "name":"fmt"
+    },
+    {
+      "name": "kompute"
+    },
+    {
+      "name": "hdilib"
     }
   ],
   "overrides": [

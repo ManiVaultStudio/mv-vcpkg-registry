@@ -1,9 +1,9 @@
 #set(VCPKG_BUILD_TYPE release)  # pre-built, no debug variant
-vcpkg_from_git(
+vcpkg_from_github(
   OUT_SOURCE_PATH SOURCE_PATH
   REPO "biovault/HDILib"
-  REF "d21bb92a16c7cd52d486f26e087edc55559d7d51" 
-#  SHA512 "d21bb92a16c7cd52d486f26e087edc55559d7d51"
+  REF "master" 
+  SHA512 "07c1aebce4a7d599a956ec1349ef1124727574f6ef66af87232f55a698ca5bb85bb43523750d76f5f52f6d1c50224349e9a034a76fffeeef758bd6991d23db0c"
 #  PATCHES
 #    fix-flann-target.patch
 )
@@ -17,6 +17,15 @@ message(STATUS "Found glslangValidator: ${result}")
 # in this instance unless the paths are added to the environment.
 vcpkg_add_to_path("${CURRENT_HOST_INSTALLED_DIR}/tools/glslang")
 vcpkg_add_to_path("${CURRENT_HOST_INSTALLED_DIR}/tools/shaderc")
+
+# remove the triplet override in hdilib CMakeLists.txt
+vcpkg_replace_string("${SOURCE_PATH}/CMakeLists.txt"
+[[if(WIN32)
+    set(VCPKG_HOST_TRIPLET "x64-windows-static-md")
+    set(VCPKG_TARGET_TRIPLET "x64-windows-static-md")
+    set(VCPKG_LIBRARY_LINKAGE "static")
+endif()]]
+"")
 
 if(VCPKG_TARGET_IS_OSX)
     # Homebrew libomp does not install to a standard path on macOS

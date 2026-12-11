@@ -4,6 +4,10 @@
       "baseline": "1.0.2",
       "port-version": 0
     },
+    "flann": {
+      "baseline": "2022-10-28",
+      "port-version": 0
+    },
     "freeimage": {
       "baseline": "3.19.0.2",
       "port-version": 0

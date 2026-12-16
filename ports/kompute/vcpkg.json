@@ -15,6 +15,7 @@
         "tools"
       ]
     },
+    "kompute",
     {
       "name": "shaderc",
       "host": true

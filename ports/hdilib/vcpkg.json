@@ -14,6 +14,7 @@
       ]
     },
     "hnswlib",
+    "kompute",
     "lz4",
     {
       "name": "shaderc",

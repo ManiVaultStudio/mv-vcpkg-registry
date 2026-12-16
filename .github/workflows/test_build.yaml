@@ -29,10 +29,10 @@ jobs:
 
     steps:
       - name: Checkout registry repo
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           submodules: recursive
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Set up binary cache
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
@@ -44,7 +44,7 @@ jobs:
 
   
       - name: Clone vcpkg
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: microsoft/vcpkg
           path: .vcpkg
@@ -102,7 +102,11 @@ jobs:
         env:
           VCPKG_KEEP_ENV_VARS: "PYTHON3_EXECUTABLE;SEVEN_ZIP_EXECUTABLE"
           VCPKG_BINARY_SOURCES: "clear;http,${{ secrets.VCPKG_ARTIFACTORY_URL }}/{name}/{version}/{triplet}/{sha},readwrite,Authorization: Bearer ${{ secrets.VCPKG_ARTIFACTORY_TOKEN }}" 
+        #  VCPKG_MAX_CONCURRENCY: 1
         run: |
+          echo "Incoming cache string: $env:VCPKG_CACHE_STRING"
+          $env:VCPKG_BINARY_SOURCES = if ($env:VCPKG_CACHE_STRING) { $env:VCPKG_CACHE_STRING } else { $env:VCPKG_BINARY_SOURCES }
+          echo "Using binary cache at $env:VCPKG_BINARY_SOURCES"
           Set-Location "$env:TEST_WORKDIR"
           $sevenZip = (Get-Command 7z).Source
           echo "7z at $sevenZip"
@@ -111,20 +115,36 @@ jobs:
             elseif ($IsLinux) { "linux-gcc13-release" }
             else { "macos-xcode16-release" }
           $buildDir = Join-Path "." "build"
-          cmake --trace --preset $preset -S . -B $buildDir  
+          cmake --trace --preset $preset -S . -B $buildDir 
 
-      - name: Upload vcpkg install log on failure
+      - name: Dump vcpkg config logs on failure
         if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: vcpkg-manifest-install-log
-          path: | 
-            test/registry-tester/build/vcpkg-manifest-install.log
-            "${{ github.workspace }}/.vcpkg/buildtrees/{name}/config-{triplet}-out.log"
-            "${{ github.workspace }}/.vcpkg/buildtrees/{name}/install-{triplet}-out.log"
+        shell: pwsh
+        run: |
+          Get-ChildItem "$env:GITHUB_WORKSPACE\.vcpkg\buildtrees" -Recurse -Filter *.log |
+            ForEach-Object {
+              $port   = $_.Directory.Name 
+              Write-Host "::group::$port - $($_.Name)"
+              Get-Content $_.FullName
+              Write-Host "::endgroup::"
+            }
+
       - name: Build tester
         shell: pwsh
         if: runner.os == 'Windows'
         run: | 
           Set-Location "$env:TEST_WORKDIR"
           cmake --build .\build --config Release
+
+      - name: Dump vcpkg build logs on failure
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ChildItem "$env:GITHUB_WORKSPACE\.vcpkg\buildtrees" -Recurse -Filter *.log |
+            ForEach-Object {
+              $port   = $_.Directory.Name 
+              Write-Host "::group::$port - $($_.Name)"
+              Get-Content $_.FullName
+              Write-Host "::endgroup::"
+            }
+

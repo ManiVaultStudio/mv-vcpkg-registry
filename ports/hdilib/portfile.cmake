@@ -26,6 +26,18 @@ vcpkg_replace_string("${SOURCE_PATH}/CMakeLists.txt"
     set(VCPKG_LIBRARY_LINKAGE "static")
 endif()]]
 "")
+# Correct the path to the installed libraries in the InstallHDILib.cmake file
+vcpkg_replace_string("${SOURCE_PATH}/cmake/InstallHDILib.cmake"
+[[${CMAKE_CURRENT_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}]]
+[[${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}]]
+)
+
+vcpkg_replace_string("${SOURCE_PATH}/cmake/InstallHDILib.cmake"
+[[if(HDILib_INSTALL_DEPENDENCIES AND HDILib_USE_VULKAN_KOMPUTE)]]
+[[message(STATUS "Running the InstallHDILib.cmake script")
+if(HDILib_INSTALL_DEPENDENCIES AND HDILib_USE_VULKAN_KOMPUTE)]]
+)
+
 
 if(VCPKG_TARGET_IS_OSX)
     # Homebrew libomp does not install to a standard path on macOS
@@ -54,6 +66,7 @@ vcpkg_cmake_configure( SOURCE_PATH "${SOURCE_PATH}"
   -DFETCHCONTENT_FULLY_DISCONNECTED=OFF
   -DVulkan_GLSLC_EXECUTABLE=${CURRENT_HOST_INSTALLED_DIR}/tools/shaderc/glslc${VCPKG_HOST_EXECUTABLE_SUFFIX}
   -DVulkan_GLSLANG_VALIDATOR_EXECUTABLE=${CURRENT_HOST_INSTALLED_DIR}/tools/glslang/glslangValidator${VCPKG_HOST_EXECUTABLE_SUFFIX}
+  -DHDILib_INSTALL=ON
   ${OPENMP_OPTIONS}
   )
 
